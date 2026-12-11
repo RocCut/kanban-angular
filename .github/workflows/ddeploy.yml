@@ -1,0 +1,36 @@
+name: Build y Deploy Angular en GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias y compilar
+        run: |
+          npm install
+          npx ng build --base-href "/kanban-angular/"
+
+      - name: Subir carpeta compilada a Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/kanban-angular/browser
+
+      - name: Publicar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
